@@ -1,9 +1,0 @@
-{
-  "expo": {
-    "name": "MyPrado-Company",
-    "slug": "myprado-company",
-    "version": "1.0.0",
-    "scheme": "myprado-company",
-    "platforms": ["ios", "android", "web"]
-  }
-}
