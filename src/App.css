@@ -1,53 +1,54 @@
 * { box-sizing: border-box; }
-body { margin: 0; background: #e8e8e8; font-family: -apple-system, Arial, sans-serif; }
-.appBg { display: flex; justify-content: center; min-height: 100vh; }
-.phone { width: 100%; max-width: 430px; background: #fff; min-height: 100vh; position: relative; overflow: hidden; display: flex; flex-direction: column; }
-.topBar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-size: 16px; letter-spacing: 1px; background: #fff; z-index: 20; }
-.iconBtn { border: none; background: none; font-size: 20px; cursor: pointer; }
-.mapWrap { height: 380px; position: relative; flex-shrink: 0; }
+body { margin: 0; background: #111; font-family: -apple-system, Arial, sans-serif; color: #111; }
+.appBg { display: flex; justify-content: center; background: #111; min-height: 100vh; }
+.phone { width: 430px; max-width: 100%; background: #fff; min-height: 100vh; position: relative; overflow: hidden; display: flex; flex-direction: column; margin: 0 auto; box-shadow: 0 0 40px rgba(0,0,0,0.6); }
+.topBar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-size: 16px; letter-spacing: 1px; background: #fff; z-index: 20; color: #111; }
+.iconBtn { border: none; background: none; font-size: 20px; cursor: pointer; color: #111; }
+.mapWrap { height: 360px; position: relative; flex-shrink: 0; background: #eee; }
 .realMap { height: 100%; width: 100%; }
 .mapPillCenter { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: #1a2a3a; color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 12px; white-space: nowrap; z-index: 1000; }
-.mapPillLeft { position: absolute; left: 12px; top: 52px; background: #fff; border: 1px solid #ddd; padding: 7px 10px; border-radius: 999px; font-size: 12px; z-index: 1000; cursor: pointer; }
-.mapZoomLabel { position: absolute; left: 12px; bottom: 12px; background: #fff; padding: 6px 10px; border-radius: 999px; font-size: 11px; z-index: 1000; }
-.mapHint { position: absolute; right: 12px; bottom: 12px; font-size: 11px; color: #333; z-index: 1000; }
-.sheet { background: #fff; border-radius: 24px 24px 0 0; margin-top: -18px; padding: 20px 18px 24px; position: relative; z-index: 10; flex: 1; overflow-y: auto; }
+.mapPillLeft { position: absolute; left: 12px; top: 52px; background: #fff; border: 1px solid #ddd; padding: 7px 10px; border-radius: 999px; font-size: 12px; z-index: 1000; cursor: pointer; color: #111; }
+.mapZoomLabel { position: absolute; left: 12px; bottom: 12px; background: #fff; padding: 6px 10px; border-radius: 999px; font-size: 11px; z-index: 1000; color: #111; }
+.mapHint { position: absolute; right: 12px; bottom: 12px; font-size: 11px; color: #333; z-index: 1000; background: #fff; padding: 4px 8px; border-radius: 999px; }
+.sheet { background: #fff; border-radius: 24px 24px 0 0; margin-top: -18px; padding: 20px 18px 24px; position: relative; z-index: 10; flex: 1; overflow-y: auto; color: #111; }
 .sheet.full { margin-top: 0; border-radius: 0; }
-.sheet h2 { margin: 6px 0 12px; font-size: 22px; }
+.sheet h2 { margin: 6px 0 12px; font-size: 22px; color: #111; display: block !important; }
 .center { text-align: center; }
-.pickupLine { font-size: 13px; color: #555; }
+.pickupLine { font-size: 13px; color: #555; display: block !important; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
-.chip { border: 1px solid #ddd; padding: 7px 10px; border-radius: 999px; font-size: 12px; background: #f7f7f7; }
+.chip { border: 1px solid #ddd; padding: 7px 10px; border-radius: 999px; font-size: 12px; background: #f7f7f7; color: #111; }
 .chip.active { background: #1a2a3a; color: #fff; border-color: #1a2a3a; }
-.field { border: 1px solid #e5e5e5; border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; position: relative; }
+.field { border: 1px solid #e5e5e5; border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; position: relative; color: #111; background: #fff; }
 .field span { color: #666; }
-.miniBtn { position: absolute; right: 10px; top: 12px; border: 1px solid #ddd; background: #fff; border-radius: 999px; padding: 5px 9px; font-size: 11px; }
-.label { font-weight: 700; font-size: 14px; margin-top: 6px; }
+.miniBtn { position: absolute; right: 10px; top: 12px; border: 1px solid #ddd; background: #fff; border-radius: 999px; padding: 5px 9px; font-size: 11px; color: #111; }
+.label { font-weight: 700; font-size: 14px; margin-top: 6px; color: #111; }
 .hint { font-size: 12px; color: #888; margin: 4px 0 14px; }
 .primary { width: 100%; background: #34495e; color: #fff; border: none; padding: 15px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
-.secondary { width: 100%; background: #fff; border: 1px solid #ddd; padding: 14px; border-radius: 12px; margin-top: 10px; cursor: pointer; }
+.secondary { width: 100%; background: #fff; border: 1px solid #ddd; padding: 14px; border-radius: 12px; margin-top: 10px; cursor: pointer; color: #111; }
 .bottomNav { display: flex; justify-content: space-between; padding: 14px 6px 4px; color: #888; font-size: 13px; margin-top: 14px; border-top: 1px solid #eee; }
 .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-.purposeCard { border: 1px solid #e5e5e5; background: #fff; border-radius: 12px; padding: 14px 6px; display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: 12px; cursor: pointer; }
+.purposeCard { border: 1px solid #e5e5e5; background: #fff; border-radius: 12px; padding: 14px 6px; display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: 12px; cursor: pointer; color: #111 !important; }
+.purposeCard span { color: #111 !important; display: block !important; }
 .purposeCard.active { border: 2px solid #1a2a3a; background: #eef2f5; }
 .pIcon { font-size: 22px; }
 .twoCols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .twoCols label { font-size: 12px; color: #888; }
-.dateBox { border: 1px solid #e5e5e5; border-radius: 10px; padding: 10px; margin-top: 5px; font-size: 13px; }
-.back { border: none; background: none; cursor: pointer; font-size: 14px; }
-.companyCard { width: 100%; border: 1px solid #e5e5e5; background: #fff; border-radius: 12px; padding: 13px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; text-align: left; cursor: pointer; }
+.dateBox { border: 1px solid #e5e5e5; border-radius: 10px; padding: 10px; margin-top: 5px; font-size: 13px; color: #111; }
+.back { border: none; background: none; cursor: pointer; font-size: 14px; color: #111; }
+.companyCard { width: 100%; border: 1px solid #e5e5e5; background: #fff; border-radius: 12px; padding: 13px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; text-align: left; cursor: pointer; color: #111; }
 .companyCard.active { background: #1a2a3a; color: #fff; }
 .companyCard span { font-size: 12px; opacity: 0.8; }
-.payCard { width: 100%; border: 1px solid #e5e5e5; background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 10px; text-align: left; cursor: pointer; }
+.payCard { width: 100%; border: 1px solid #e5e5e5; background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 10px; text-align: left; cursor: pointer; color: #111; }
 .payCard.active { background: #1a2a3a; color: #fff; }
 .small { font-size: 13px; color: #666; }
-.big { font-size: 22px; margin: 10px 0 18px; }
+.big { font-size: 22px; margin: 10px 0 18px; color: #111; }
 .check { width: 64px; height: 64px; background: #1a2a3a; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 30px auto 10px; }
 .centerPad { text-align: center; padding-top: 30px; }
-.bookingCard { border: 1px solid #eee; border-radius: 12px; padding: 13px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+.bookingCard { border: 1px solid #eee; border-radius: 12px; padding: 13px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; color: #111; }
 .bookingCard span { font-size: 12px; color: #666; }
 .menuOverlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; }
-.menu { width: 75%; height: 100%; background: #fff; padding: 20px; }
+.menu { width: 75%; height: 100%; background: #fff; padding: 20px; color: #111; }
 .menuTitle { font-weight: 800; letter-spacing: 1px; margin-bottom: 16px; }
 .menuUser { font-weight: 700; margin-bottom: 18px; }
 .menuUser span { font-weight: 400; font-size: 13px; color: #666; }
-.menuItem { padding: 12px 0; border-bottom: 1px solid #eee; cursor: pointer; }
+.menuItem { padding: 12px 0; border-bottom: 1px solid #eee; cursor: pointer; color: #111; }
