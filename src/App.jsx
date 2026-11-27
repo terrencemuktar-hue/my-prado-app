@@ -4,7 +4,6 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import "./App.css";
 
-// Fix red pin icon
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
@@ -56,7 +55,7 @@ export default function App() {
         <Marker position={LAGOS} />
       </MapContainer>
       <div className="mapPillCenter">Move map to set location</div>
-      <button className="mapPillLeft" onClick={() => {}}>◎ Use My Location</button>
+      <button className="mapPillLeft">◎ Use My Location</button>
       <div className="mapZoomLabel">Lagos • Zoom 15</div>
       <div className="mapHint">Tap to use map 2</div>
     </div>
@@ -65,14 +64,12 @@ export default function App() {
   return (
     <div className="appBg">
       <div className="phone">
-        {/* TOP BAR */}
         <div className="topBar">
           <button className="iconBtn" onClick={() => setMenuOpen(true)}>☰</button>
           <b>MY PRADO</b>
           <button className="iconBtn">●</button>
         </div>
 
-        {/* MENU */}
         {menuOpen && (
           <div className="menuOverlay" onClick={() => setMenuOpen(false)}>
             <div className="menu" onClick={(e) => e.stopPropagation()}>
@@ -91,7 +88,6 @@ export default function App() {
           </div>
         )}
 
-        {/* ============ HOME ============ */}
         {screen === "home" && (
           <>
             <MapTop />
@@ -106,14 +102,13 @@ export default function App() {
               <div className="field"><b>● Pickup</b><span>Ikeja, Lagos</span><button className="miniBtn">My Location</button></div>
               <div className="field"><b>● Drop-off (for Single Trip)</b><span>Map Location 6.498, 3.618</span></div>
               <div className="label">Choose a Company</div>
-              <div className="hint">Location • Tap to see driver</div>
+              <div className="hint">LuxeWheel • Tap to see driver</div>
               <button className="primary" onClick={() => setScreen("purpose")}>Book Prado Now</button>
               <div className="bottomNav"><span>Home</span><span>Companies</span><span>Bookings</span><span>Profile</span></div>
             </div>
           </>
         )}
 
-        {/* ============ PURPOSE ============ */}
         {screen === "purpose" && (
           <>
             <MapTop />
@@ -135,7 +130,6 @@ export default function App() {
           </>
         )}
 
-        {/* ============ COMPANIES ============ */}
         {screen === "companies" && (
           <>
             <MapTop />
@@ -154,7 +148,6 @@ export default function App() {
           </>
         )}
 
-        {/* ============ PAYMENT ============ */}
         {screen === "payment" && (
           <div className="sheet full">
             <button className="back" onClick={() => setScreen("companies")}>‹ Back</button>
@@ -168,7 +161,6 @@ export default function App() {
           </div>
         )}
 
-        {/* ============ BOOKED ============ */}
         {screen === "booked" && (
           <div className="sheet full centerPad">
             <div className="check">✓</div>
@@ -179,7 +171,6 @@ export default function App() {
           </div>
         )}
 
-        {/* ============ BOOKINGS ============ */}
         {screen === "bookings" && (
           <div className="sheet full">
             <button className="back" onClick={() => setScreen("home")}>‹ Back</button>
