@@ -1,54 +1,253 @@
-* { box-sizing: border-box; }
-body { margin: 0; background: #111; font-family: -apple-system, Arial, sans-serif; color: #111; }
-.appBg { display: flex; justify-content: center; background: #111; min-height: 100vh; }
-.phone { width: 430px; max-width: 100%; background: #fff; min-height: 100vh; position: relative; overflow: hidden; display: flex; flex-direction: column; margin: 0 auto; box-shadow: 0 0 40px rgba(0,0,0,0.6); }
-.topBar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-size: 16px; letter-spacing: 1px; background: #fff; z-index: 20; color: #111; }
-.iconBtn { border: none; background: none; font-size: 20px; cursor: pointer; color: #111; }
-.mapWrap { height: 360px; position: relative; flex-shrink: 0; background: #eee; }
-.realMap { height: 100%; width: 100%; }
-.mapPillCenter { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: #1a2a3a; color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 12px; white-space: nowrap; z-index: 1000; }
-.mapPillLeft { position: absolute; left: 12px; top: 52px; background: #fff; border: 1px solid #ddd; padding: 7px 10px; border-radius: 999px; font-size: 12px; z-index: 1000; cursor: pointer; color: #111; }
-.mapZoomLabel { position: absolute; left: 12px; bottom: 12px; background: #fff; padding: 6px 10px; border-radius: 999px; font-size: 11px; z-index: 1000; color: #111; }
-.mapHint { position: absolute; right: 12px; bottom: 12px; font-size: 11px; color: #333; z-index: 1000; background: #fff; padding: 4px 8px; border-radius: 999px; }
-.sheet { background: #fff; border-radius: 24px 24px 0 0; margin-top: -18px; padding: 20px 18px 24px; position: relative; z-index: 10; flex: 1; overflow-y: auto; color: #111; }
-.sheet.full { margin-top: 0; border-radius: 0; }
-.sheet h2 { margin: 6px 0 12px; font-size: 22px; color: #111; display: block !important; }
-.center { text-align: center; }
-.pickupLine { font-size: 13px; color: #555; display: block !important; }
-.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
-.chip { border: 1px solid #ddd; padding: 7px 10px; border-radius: 999px; font-size: 12px; background: #f7f7f7; color: #111; }
-.chip.active { background: #1a2a3a; color: #fff; border-color: #1a2a3a; }
-.field { border: 1px solid #e5e5e5; border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; position: relative; color: #111; background: #fff; }
-.field span { color: #666; }
-.miniBtn { position: absolute; right: 10px; top: 12px; border: 1px solid #ddd; background: #fff; border-radius: 999px; padding: 5px 9px; font-size: 11px; color: #111; }
-.label { font-weight: 700; font-size: 14px; margin-top: 6px; color: #111; }
-.hint { font-size: 12px; color: #888; margin: 4px 0 14px; }
-.primary { width: 100%; background: #34495e; color: #fff; border: none; padding: 15px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
-.secondary { width: 100%; background: #fff; border: 1px solid #ddd; padding: 14px; border-radius: 12px; margin-top: 10px; cursor: pointer; color: #111; }
-.bottomNav { display: flex; justify-content: space-between; padding: 14px 6px 4px; color: #888; font-size: 13px; margin-top: 14px; border-top: 1px solid #eee; }
-.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-.purposeCard { border: 1px solid #e5e5e5; background: #fff; border-radius: 12px; padding: 14px 6px; display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: 12px; cursor: pointer; color: #111 !important; }
-.purposeCard span { color: #111 !important; display: block !important; }
-.purposeCard.active { border: 2px solid #1a2a3a; background: #eef2f5; }
-.pIcon { font-size: 22px; }
-.twoCols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-.twoCols label { font-size: 12px; color: #888; }
-.dateBox { border: 1px solid #e5e5e5; border-radius: 10px; padding: 10px; margin-top: 5px; font-size: 13px; color: #111; }
-.back { border: none; background: none; cursor: pointer; font-size: 14px; color: #111; }
-.companyCard { width: 100%; border: 1px solid #e5e5e5; background: #fff; border-radius: 12px; padding: 13px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; text-align: left; cursor: pointer; color: #111; }
-.companyCard.active { background: #1a2a3a; color: #fff; }
-.companyCard span { font-size: 12px; opacity: 0.8; }
-.payCard { width: 100%; border: 1px solid #e5e5e5; background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 10px; text-align: left; cursor: pointer; color: #111; }
-.payCard.active { background: #1a2a3a; color: #fff; }
-.small { font-size: 13px; color: #666; }
-.big { font-size: 22px; margin: 10px 0 18px; color: #111; }
-.check { width: 64px; height: 64px; background: #1a2a3a; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 30px auto 10px; }
-.centerPad { text-align: center; padding-top: 30px; }
-.bookingCard { border: 1px solid #eee; border-radius: 12px; padding: 13px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; color: #111; }
-.bookingCard span { font-size: 12px; color: #666; }
-.menuOverlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; }
-.menu { width: 75%; height: 100%; background: #fff; padding: 20px; color: #111; }
-.menuTitle { font-weight: 800; letter-spacing: 1px; margin-bottom: 16px; }
-.menuUser { font-weight: 700; margin-bottom: 18px; }
-.menuUser span { font-weight: 400; font-size: 13px; color: #666; }
-.menuItem { padding: 12px 0; border-bottom: 1px solid #eee; cursor: pointer; color: #111; }
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.app{width:100%;max-width:430px;min-height:100vh;background:#F5F0E8;margin:0 auto;position:relative;overflow-x:hidden;color:#111}
+/* AUTH LANDING - ONLY MY PRADO + SMALL BUTTONS */
+.authBlack{background:#000!important;min-height:100vh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.authLanding{justify-content:center}
+.authGlow{position:absolute;top:38%;left:50%;transform:translateX(-50%);width:280px;height:280px;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%);border-radius:50%;pointer-events:none}
+.authCenter{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;position:relative;z-index:2}
+.authLogoCenter{display:flex;gap:10px;font-size:42px;font-weight:900;letter-spacing:3px;line-height:1;justify-content:center}
+.mySlide{color:#fff;animation:myIn 1.1s cubic-bezier(.2,.9,.3,1.2) both;text-shadow:0 0 28px rgba(255,255,255,.4)}
+.pradoSlide{background:#fff;color:#000;padding:5px 12px;border-radius:8px;animation:pradoIn 1.1s cubic-bezier(.2,.9,.3,1.2) both;box-shadow:0 0 32px rgba(255,255,255,.28)}
+@keyframes myIn{0%{transform:translateX(-240px) scale(.8);opacity:0}60%{transform:translateX(8px) scale(1.04);opacity:1}100%{transform:none;opacity:1}}
+@keyframes pradoIn{0%{transform:translateX(240px) scale(.8);opacity:0}60%{transform:translateX(-8px) scale(1.04);opacity:1}100%{transform:none;opacity:1}}
+.authButtonsSmall{padding:0 0 42px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;z-index:3}
+.authSmallBtn{width:210px;padding:11px 0;border-radius:24px;font-size:14px;font-weight:700;cursor:pointer;border:none}
+.authSmallBtn.white{background:#fff;color:#000}
+.authSmallBtn.outline{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
+.fadeSlow{animation:fadeSlow 1.4s ease both}
+.fadeSlow.d1{animation-delay:.9s}
+.fadeSlow.d2{animation-delay:1.3s}
+@keyframes fadeSlow{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.authBigBtn{width:100%;padding:16px;border-radius:14px;font-size:15px;font-weight:900;cursor:pointer;border:none}
+.authBigBtn.white{background:#fff;color:#000}
+.authBigBtn.outline{background:transparent;color:#fff;border:1.5px solid #fff}
+.authBack{border:none;background:#222;color:#fff;padding:10px 16px;border-radius:20px;cursor:pointer;font-weight:700;align-self:flex-start;margin:18px 0 0 18px}
+.authPage{padding:0 0 24px}
+.authPageTop{padding:22px 22px 10px}
+.authPageTop h2{color:#fff;font-size:26px;font-weight:900}
+.authPageTop p{color:#aaa;font-size:13px;font-weight:600;margin-top:6px}
+.authPageTop p b{color:#fff}
+.authFormPage{padding:10px 22px;display:flex;flex-direction:column}
+.authFormPage label{font-size:11px;letter-spacing:1.2px;font-weight:800;color:#fff;display:block;margin:16px 0 7px}
+.authFormPage input{width:100%;padding:16px 14px;border:1.5px solid #333;border-radius:14px;outline:none;font-size:16px;font-weight:700;background:#fff;color:#000!important;-webkit-text-fill-color:#000!important;caret-color:#000}
+.authFormPage input::placeholder{color:#888!important;-webkit-text-fill-color:#888!important;font-weight:500}
+.authFormPage input:focus{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.otpInput{letter-spacing:12px!important;text-align:center;font-size:24px!important}
+.authErrorBlack{color:#FF6B6B;font-size:12px;font-weight:700;margin-top:10px}
+.forgotBlack{border:none;background:none;color:#fff;font-weight:700;font-size:12px;margin-top:12px;cursor:pointer;text-decoration:underline;align-self:flex-end}
+.authSwitch{border:none;background:none;color:#aaa;font-size:13px;margin-top:16px;cursor:pointer}
+.authSwitch b{color:#fff}
+.toastBlack{background:#fff!important;color:#000!important}
+/* WELCOME - CLEAN: NO WRITINGS, ONLY MY PRADO */
+.welcomeBlackClean{background:#000;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.welcomeGlow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:300px;height:300px;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%);border-radius:50%}
+.welcomeLogoClean{display:flex;gap:10px;font-size:42px;font-weight:900;letter-spacing:3px;line-height:1;position:relative;z-index:2}
+.welcomeLogoClean .wMy{color:#fff;animation:myIn 1.1s cubic-bezier(.2,.9,.3,1.2) both;text-shadow:0 0 28px rgba(255,255,255,.4)}
+.welcomeLogoClean .wPrado{background:#fff;color:#000;padding:5px 12px;border-radius:8px;animation:pradoIn 1.1s cubic-bezier(.2,.9,.3,1.2) both}
+header{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#F5F0E8;position:sticky;top:0;z-index:60}
+.logo{font-size:15px;font-weight:800;letter-spacing:2.5px;color:#111}
+.logo span{background:#111;color:#fff;padding:3px 7px;border-radius:5px;margin-left:4px}
+.menuBtn{width:36px;height:36px;background:transparent;border:none;font-size:20px;cursor:pointer;color:#111}
+.notifBtn{width:36px;height:36px;background:#fff;border:1px solid #ddd;border-radius:50%;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#111}
+.notifBtn i{position:absolute;top:-4px;right:-4px;background:#111;color:#fff;width:17px;height:17px;border-radius:50%;font-size:10px;font-style:normal;display:flex;align-items:center;justify-content:center;font-weight:800}
+.backTop{width:38px;height:38px;border-radius:50%;border:1px solid #ddd;background:#fff;color:#111;font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.brandLogoCircle{width:52px;height:52px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-weight:900}
+.brandLogoCircle span{font-size:18px;line-height:1}
+.brandLogoCircle small{font-size:7px;letter-spacing:1px;margin-top:2px}
+.brandLogoCircle.luxewheel{background:#111;border:2px solid #fff;box-shadow:0 0 0 1px #111}
+.brandLogoCircle.autogirl{background:#1E3A8A;border:2px solid #FBBF24}
+.brandLogoCircle.autorive{background:#DC2626;border:2px solid #fff}
+.brandLogoCircle.lg{width:64px;height:64px}
+.streetMap{position:relative;width:100%;overflow:hidden;background:#E8E0D0}
+.streetMap iframe{width:100%;height:100%;border:0}
+.zoomCover{position:absolute;top:0;left:0;width:34px;height:72px;background:#F5F0E8;z-index:4}
+.attrCover{position:absolute;bottom:0;right:0;width:110px;height:18px;background:#F5F0E8;z-index:4}
+.movePill{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;z-index:5}
+.useLocPill{position:absolute;top:52px;left:12px;background:#fff;color:#111;border:1px solid #ddd;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;z-index:5;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zoomPill{position:absolute;bottom:12px;left:12px;background:rgba(255,255,255,.92);color:#111;padding:6px 10px;border-radius:14px;font-size:11px;font-weight:600;z-index:5}
+.nearDriver{position:absolute;z-index:5;background:#111;color:#fff;padding:6px 9px;border-radius:12px;font-size:11px;font-weight:800;text-align:center}
+.nearDriver small{display:block;font-size:9px;opacity:.8}
+.nearDriver.d1{left:12%;top:32%}.nearDriver.d2{right:14%;top:55%}
+.centerPin{position:absolute;top:50%;left:50%;transform:translate(-50%,-100%);z-index:5;pointer-events:none}
+.pin{width:28px;height:28px;background:#3B82F6;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);position:relative}
+.pin:after{content:"";width:10px;height:10px;background:#fff;border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.homeMain{padding-bottom:0}
+.bottomSheetHome{background:#F5F0E8;border-radius:24px 24px 0 0;margin-top:-18px;position:relative;z-index:10;padding:8px 16px 20px}
+.sheetHandle{width:44px;height:5px;background:#D8D0C2;border-radius:10px;margin:4px auto 10px}
+.pickupLine{font-size:12px;font-weight:700;color:#111;text-align:center}
+.bottomSheetHome h2{font-size:21px;text-align:center;font-weight:800;color:#111}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex-shrink:0;border:1px solid #E0D9CC;background:#fff;color:#111;padding:9px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer}
+.chips button.active{background:#111;color:#fff}
+.pickupOneTab{background:#fff;border:1px solid #EFE9DE;border-radius:18px;padding:14px}
+.pickupOneTab label{font-size:11px;letter-spacing:1px;color:#111;font-weight:800}
+.pickupInputWrap{display:flex;align-items:center;gap:8px;border:1px solid #E0D9CC;border-radius:14px;padding:10px;margin-top:8px;background:#F9F6F0}
+.pickupInputWrap.connected{border-color:#111;box-shadow:0 0 0 1.5px #111}
+.pickupDot{color:#111;font-size:12px}
+.pickupInputWrap input{border:none;background:transparent;flex:1;font-size:13px;font-weight:700;outline:none;color:#111;min-width:0}
+.myLocSmall{border:none;background:#111;color:#fff;padding:7px 10px;border-radius:14px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0}
+.pickupMeta{display:flex;justify-content:space-between;font-size:11px;color:#888;font-weight:600;margin-top:8px}
+.sharedYes{color:#111;font-weight:800}
+.retryLoc{width:100%;border:none;background:#111;color:#fff;padding:10px;border-radius:12px;font-weight:800;cursor:pointer;margin-top:10px}
+.bookBtn{width:100%;background:#111;color:#fff;border:none;padding:16px;border-radius:14px;font-size:15px;font-weight:800;margin-top:12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.page{padding:16px;background:#F5F0E8;min-height:100vh}
+.pageTitle{margin:4px 0 8px;color:#111;font-weight:800;font-size:22px}
+.muted{color:#777;line-height:1.5;font-size:13px;font-weight:600;margin-bottom:12px}
+.muted.center{text-align:center}
+.muted b{color:#111}
+.companyCard2026{background:#fff;border:1px solid #EFE9DE;border-radius:20px;overflow:hidden;margin-bottom:14px;cursor:pointer}
+.brandTop{display:flex;gap:10px;align-items:center;padding:13px 14px}
+.brandTop.large{padding:0 0 10px}
+.brandTop b{color:#111;font-size:16px;display:block}
+.brandTop small{color:#888;font-weight:600}
+.brandTop .chev{margin-left:auto;font-size:20px;color:#111}
+.pradoPhotoWrap{position:relative}
+.companyImgSmall{width:100%;height:150px;object-fit:cover;display:block}
+.pradoBadge{position:absolute;bottom:10px;left:10px;background:#111;color:#fff;padding:6px 10px;border-radius:20px;font-size:10px;font-weight:800}
+.cpBody{padding:12px 14px 14px}
+.cpBody p{color:#777;font-size:12px;font-weight:600;margin:8px 0}
+.cpPrices{display:flex;justify-content:space-between;background:#F5F0E8;padding:10px;border-radius:12px;font-size:11px;color:#111;font-weight:700}
+.cpDrivers{font-size:12px;margin-top:10px;color:#111;font-weight:600}
+.detailImg{width:100%;height:170px;object-fit:cover;border-radius:18px}
+.secTitle{font-size:15px;margin:16px 0 10px;color:#111;font-weight:800}
+.driverCard{display:flex;gap:12px;align-items:center;padding:13px;background:#fff;border:1px solid #EFE9DE;border-radius:18px;margin-bottom:10px;cursor:pointer}
+.driverCard.active{border-color:#111;box-shadow:0 0 0 1.5px #111}
+.cInfo{flex:1}.cInfo b{color:#111}
+.cInfo small{color:#888;display:block;font-weight:600}
+.statusGreen{background:#111;color:#fff;padding:3px 8px;border-radius:10px;font-size:10px;font-weight:800}
+.statusAmber{background:#fff;color:#111;border:1px solid #111;padding:3px 8px;border-radius:10px;font-size:10px;font-weight:800}
+.driverAvatar{width:54px;height:54px;border-radius:50%;background:#E8E0D0;position:relative;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.driverAvatar.sm{width:38px;height:38px}
+.driverAvatar.lg{width:90px;height:90px}
+.personIcon{position:absolute;top:10px;width:18px;height:18px;background:#111;border-radius:50%}
+.personShoulders{position:absolute;bottom:-6px;width:36px;height:20px;background:#111;border-radius:50%}
+.driverAvatar b{position:relative;z-index:2;font-size:13px;color:#fff;background:#111;padding:2px 5px;border-radius:6px}
+.radio{font-size:11px;font-weight:800;color:#111}
+.vehiclePreview{display:flex;gap:12px;background:#111;color:#fff;padding:12px;border-radius:16px;margin:12px 0;align-items:center}
+.vehiclePreview img{width:90px;height:60px;object-fit:cover;border-radius:10px}
+.vehiclePreview small{display:block;color:#ccc}
+.vehiclePreview b{color:#fff}
+.tripCard{display:flex;gap:12px;align-items:center;padding:15px;background:#fff;border:1px solid #EFE9DE;border-radius:18px;margin-bottom:10px;cursor:pointer}
+.tripCard.active{border-color:#111;box-shadow:0 0 0 1.5px #111}
+.tripIcon{width:42px;height:42px;background:#111;color:#fff;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.tripCard small{display:block;color:#888;font-weight:600}
+.purposePage{padding:16px;padding-bottom:90px}
+.purposeTitle{text-align:center;font-size:22px;font-weight:800}
+.purposeGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;margin-top:14px}
+.purposeOpt{border:1.5px solid #E0D9CC;background:#fff;border-radius:16px;padding:16px 4px 12px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:102px;justify-content:center}
+.purposeOpt.active{border:2px solid #111;background:#111}
+.purposeOpt.active small{color:#fff}
+.purposeOpt small{font-size:12px;font-weight:800;color:#111}
+.stickyContinue{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:100%;max-width:398px;padding:0 16px;z-index:20}
+.confirmCard{background:#fff;border:1px solid #EFE9DE;border-radius:18px;padding:16px}
+.confirmCard small{color:#888;display:block;font-weight:800}
+.confirmDriver{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #eee;margin:8px 0}
+.confirmDriver small{display:block;color:#888;font-weight:600}
+.amountBadge{background:#111;color:#fff;padding:7px 11px;border-radius:10px;font-weight:800}
+.confirmList>div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:14px;color:#111;font-weight:600}
+.totalRow{border:none!important;font-size:16px}
+.backBtn{background:#111;color:#fff;border:none;padding:12px 18px;border-radius:14px;margin-top:14px;cursor:pointer;font-weight:800}
+.bookingCard{background:#fff;border:1px solid #EFE9DE;border-radius:18px;padding:14px;margin-bottom:10px}
+.bookingImg{width:100%;height:120px;object-fit:cover;border-radius:14px;margin-bottom:10px}
+.bTop{display:flex;justify-content:space-between;margin-bottom:8px}
+.status{background:#111;color:#fff;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:800}
+.paySummary{display:flex;justify-content:space-between;align-items:center;background:#111;color:#fff;padding:15px;border-radius:16px;margin-bottom:12px}
+.paySummary small{display:block;color:#ccc}
+.paySummary b{color:#fff}
+.payTotal{font-size:18px}
+.payCard{display:flex;gap:12px;align-items:center;padding:15px;background:#fff;border:1px solid #EFE9DE;border-radius:18px;margin-bottom:10px;cursor:pointer}
+.payCard.active{box-shadow:0 0 0 1.5px #111}
+.payIcon{width:44px;height:44px;background:#111;color:#fff;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;font-weight:900}
+.payCard b{color:#111}
+.payCard small{color:#888;display:block;font-weight:600}
+.payBadge{background:#111;color:#fff;padding:2px 7px;border-radius:10px;font-size:10px;margin-left:6px}
+.arrivedBanner{background:#111;color:#fff;padding:12px 16px;text-align:center;font-size:13px;position:sticky;top:56px;z-index:55;font-weight:700}
+.tracking{padding:0;background:#F5F0E8}
+.trackTop{display:flex;gap:10px;align-items:center;padding:12px 16px}
+.trackTop>div{flex:1}
+.trackTop small{display:block;color:#888;font-size:11px;font-weight:700}
+.trackTop b{color:#111}
+.live{background:#111;color:#fff;padding:6px 11px;border-radius:20px;font-size:11px;font-weight:800}
+.live.arrivedDot{background:#fff;color:#111;border:1.5px solid #111}
+.trailSvg{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.youPin{position:absolute;z-index:5;transform:translate(-50%,-50%);text-align:center}
+.youDot{width:18px;height:18px;background:#111;border:3px solid #fff;border-radius:50%;margin:0 auto}
+.youPin span{background:#111;color:#fff;font-size:10px;padding:3px 8px;border-radius:10px;white-space:nowrap;font-weight:700}
+.driverMarker{position:absolute;z-index:6;transform:translate(-50%,-50%);transition:all 2s ease;text-align:center}
+.driverCar{background:#111;color:#fff;font-size:10px;font-weight:900;padding:6px 9px;border-radius:10px;white-space:nowrap;border:2px solid #fff}
+.pulse{position:absolute;top:50%;left:50%;width:50px;height:50px;border:2px solid #111;border-radius:50%;transform:translate(-50%,-50%);animation:pulse 1.5s infinite;opacity:.5}
+@keyframes pulse{0%{transform:translate(-50%,-50%) scale(.6);opacity:.8}100%{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
+.driverLabel{background:#fff;border:1.5px solid #111;font-size:10px;padding:3px 8px;border-radius:10px;white-space:nowrap;font-weight:800}
+.etaCard{position:absolute;top:12px;right:12px;background:#fff;color:#111;padding:10px 14px;border-radius:16px;text-align:center;z-index:5}
+.etaCard b{font-size:18px;display:block}.etaCard small{color:#888;font-weight:700}
+.driverCard{margin:12px;background:#fff;border:1px solid #EFE9DE;border-radius:22px;padding:14px}
+.dTop{display:flex;gap:10px;align-items:center}
+.dInfo{flex:1}.dInfo b{color:#111}
+.dInfo small{color:#888;display:block;font-size:11px;font-weight:600}
+.dEta{background:#111;color:#fff;padding:6px 11px;border-radius:20px;font-size:12px;font-weight:800}
+.routeMini{display:flex;justify-content:space-between;background:#F5F0E8;padding:11px;border-radius:12px;margin:12px 0;font-size:12px;font-weight:700;color:#111}
+.actionRow{display:flex;gap:8px}
+.chatBtn,.callBtn{flex:1;padding:14px;border-radius:14px;font-weight:800;cursor:pointer;font-size:13px}
+.chatBtn{background:#fff;border:1.5px solid #111;color:#111}
+.callBtn{background:#111;color:#fff;border:none}
+.trackActions{display:flex;gap:8px;margin-top:10px}
+.trackActions button{flex:1;border:1px solid #EFE9DE;background:#fff;padding:9px;border-radius:20px;font-size:11px;cursor:pointer;font-weight:700;color:#111}
+.settingsCard{background:#fff;border:1px solid #EFE9DE;border-radius:20px;padding:16px;margin-bottom:12px}
+.settingsCard h3{font-size:15px;margin-bottom:10px}
+.settingsCard label{font-size:11px;letter-spacing:1px;font-weight:800;display:block;margin:10px 0 6px}
+.settingsCard input{width:100%;padding:12px;border:1.5px solid #E0D9CC;border-radius:12px;outline:none;font-weight:600;background:#F9F6F0}
+.settingRow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f0f0f0;cursor:pointer}
+.settingRow b{color:#111;font-size:13px}
+.settingRow small{color:#888;display:block;font-weight:600}
+.toggle{width:48px;height:28px;border-radius:20px;background:#ddd;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff}
+.toggle.on{background:#111}
+.ghost{width:100%;background:#fff;border:1.5px solid #111;padding:12px;border-radius:14px;margin-top:12px;cursor:pointer;font-weight:800}
+.ghost.danger{border-color:#DC2626;color:#DC2626}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:900}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:82%;max-width:320px;background:#F5F0E8;z-index:1000;transform:translateX(-105%);transition:.28s;padding:20px;color:#111;border-radius:0 20px 20px 0}
+.drawer.open{transform:none}
+.closeDrawer{position:absolute;top:12px;right:12px;border:none;background:#111;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer}
+.profile{text-align:center;padding:10px 0 18px;border-bottom:1px solid #E0D9CC}
+.bigAvatar{width:60px;height:60px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;margin:0 auto 8px}
+.profile small{color:#888;display:block;margin:4px 0;font-weight:600}
+.drawer nav a{display:flex;justify-content:space-between;padding:14px 4px;border-bottom:1px solid #EFE9DE;cursor:pointer;font-size:14px;font-weight:700;color:#111}
+.activeNav{background:#111;color:#fff!important;border-radius:12px;padding:14px 10px!important}
+.version{font-size:11px;color:#999;text-align:center;margin-top:18px}
+.sheetOverlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:1100}
+.bottomSheet{background:#fff;width:100%;max-width:430px;border-radius:24px 24px 0 0;padding:12px 16px 20px;max-height:92vh;overflow:auto;color:#111}
+.handle{width:44px;height:5px;background:#ddd;border-radius:10px;margin:0 auto 12px}
+.notifHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.notifHead button{border:1px solid #ddd;background:#fff;padding:6px 12px;border-radius:20px;cursor:pointer;font-weight:700}
+.notifItem{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #f0f0f0}
+.notifDot{width:8px;height:8px;background:#111;border-radius:50%;flex-shrink:0;margin-top:6px}
+.notifItem p{color:#666;font-size:13px;line-height:1.4;font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:11px 17px;border-radius:24px;font-size:13px;z-index:2000;white-space:nowrap;font-weight:700}
+.chatSheet{position:fixed;inset:0;background:#fff;z-index:1300;display:flex;flex-direction:column;max-width:430px;margin:0 auto;color:#111}
+.chatHead{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #eee}
+.chatHead button{border:none;background:#111;color:#fff;padding:8px 12px;border-radius:20px;cursor:pointer;font-weight:700}
+.chatHead div:nth-child(3){flex:1}
+.chatHead small{color:#888;display:block;font-weight:600}
+.chatBody{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#F5F0E8}
+.msg{max-width:75%;padding:11px 13px;border-radius:16px;font-size:13px;font-weight:600}
+.msg.driver{background:#fff;border:1px solid #eee;align-self:flex-start;color:#111}
+.msg.me{background:#111;color:#fff;align-self:flex-end}
+.msg small{display:block;font-size:10px;opacity:.7;margin-top:4px}
+.chatInput{display:flex;gap:8px;padding:12px;border-top:1px solid #eee}
+.chatInput input{flex:1;padding:12px;border:1.5px solid #ddd;border-radius:24px;outline:none;font-weight:600}
+.chatInput button{background:#111;color:#fff;border:none;padding:12px 18px;border-radius:24px;font-weight:800;cursor:pointer}
+.callScreen{position:fixed;inset:0;background:#111;color:#fff;z-index:1400;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+.callScreen h1{font-size:32px;margin:12px 0}
+.callBtns{display:flex;gap:14px;margin-top:20px}
+.callBtns button{width:56px;height:56px;border-radius:50%;border:none;background:#222;color:#fff;font-size:13px;cursor:pointer;font-weight:700}
+.callBtns .endCall{background:#fff;color:#111;width:70px}
+.driverAvatarImg{border:2px solid #C9A227; background:#eee;}
+.driverAvatarImg{border:2px solid #C9A227; background:#eee;}
+/* BACKUP FIX: white-on-white - if App.css still overrides, this wins */
+.bottomSheet, .notifSheet, .settingsCard, .page, .companyCard2026, .cpBody, .confirmCard { color:#111 !important; background:#fff !important; }
+.bottomSheet h3, .notifHead h3, .notifItem b, .settingsCard h3, .settingsCard b, .settingsCard label, .pageTitle { color:#111 !important; opacity:1 !important; }
+.notifItem p { color:#444 !important; }
+.notifItem small, .settingRow small { color:#666 !important; }
+.settingsCard input, .authFormPage input { color:#111 !important; background:#fff !important; -webkit-text-fill-color:#111 !important; }
+.settingsCard input::placeholder { color:#888 !important; }
