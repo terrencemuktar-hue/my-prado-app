@@ -21,9 +21,6 @@ const TRIP_TYPES = [
   { id: "twelve", label: "12 Hours", desc: "12 hrs • 160km included" },
   { id: "airport", label: "Airport", desc: "Airport pickup / drop-off" },
 ];
-
-// PAYMENT — ONLY Paystack. No Bank Transfer, No Card, No Cash.
-// DEMO PAYSTACK — REPLACE AFTER PAYSTACK MEETING
 const PAYMENTS = [
   { id: "paystack", title: "Pay to Company's Paystack", desc: "Pay to this company's Paystack account — Card, Transfer, USSD", badge: "Only Method" },
 ];
@@ -32,7 +29,6 @@ const demoPaystackFor = (company) => {
   const num = String(code.split("").reduce((s, c) => s + c.charCodeAt(0), 0) * 7919 % 10000000000).padStart(10, "0");
   return { bank: "Paystack / Wema Bank (Demo)", accountNumber: num.slice(0, 10), accountName: (company?.company_name || "COMPANY").toUpperCase() + " — MY PRADO", referencePrefix: "PRADO-" + code };
 };
-
 const toRad = (d) => d * Math.PI / 180;
 const isValidCoord = (v) => v !== null && v !== undefined && v !== "" && !Number.isNaN(Number(v));
 const haversineKm = (aLat, aLng, bLat, bLng) => {
@@ -52,7 +48,6 @@ const norm = (s) => (s || "").toString().toLowerCase().trim();
 const cleanPhone = (p) => { const d = String(p || "").replace(/\D/g, ""); if (!d) return ""; if (d.startsWith("0")) return "234" + d.slice(1); return d; };
 const stop = (e) => e.stopPropagation();
 
-// FIXED LiveMap — real bbox, real x/y, driver→pickup then driver→destination
 function LiveMap({ rider, driverPos, trail, dest, phase, height = 400 }) {
   const safeRider = rider && isValidCoord(rider.lat) && isValidCoord(rider.lng) ? rider : { lat: 6.4474, lng: 3.4726 };
   const safeDest = dest && isValidCoord(dest.lat) && isValidCoord(dest.lng) ? dest : null;
@@ -64,7 +59,7 @@ function LiveMap({ rider, driverPos, trail, dest, phase, height = 400 }) {
   const minLng = pts.length ? Math.min(...lngs) : midLng, maxLng = pts.length ? Math.max(...lngs) : midLng;
   const padLat = Math.max(0.015, (maxLat - minLat) * 0.6 + 0.01);
   const padLng = Math.max(0.02, (maxLng - minLng) * 0.6 + 0.01);
-  const bbox = `${midLng - padLng},${midLat - padLat},${midLng + padLng},${midLat + padLat}`;
+  const bbox = `${midLat - padLat},${midLat + padLat}`;
   const toXY = (lat, lng) => ({ x: Math.min(98, Math.max(2, ((Number(lng) - (midLng - padLng)) / (padLng * 2)) * 100)), y: Math.min(98, Math.max(2, (1 - (Number(lat) - (midLat - padLat)) / (padLat * 2)) * 100)) });
   const riderXY = toXY(safeRider.lat, safeRider.lng);
   const driverXY = driverPos && isValidCoord(driverPos.lat) && isValidCoord(driverPos.lng) ? toXY(driverPos.lat, driverPos.lng) : null;
@@ -80,14 +75,14 @@ function LiveMap({ rider, driverPos, trail, dest, phase, height = 400 }) {
       <div className="zoomCover" /><div className="attrCover" />
       {trailPath && <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 6, pointerEvents: "none" }}><path d={`M ${trailPath}`} fill="none" stroke="#111" strokeWidth="2.6" /></svg>}
       {routePath && <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 6, pointerEvents: "none" }}><path d={`M ${routePath}`} fill="none" stroke="#C9A227" strokeWidth="3" strokeDasharray="3 2" /></svg>}
-      <div className="youPin" style={{ left: `${riderXY.x}%`, top: `${riderXY.y}%`, zIndex: 7 }}><div className="youDot" /><span>You — Pickup</span></div>
-      {destXY && <div className="youPin" style={{ left: `${destXY.x}%`, top: `${destXY.y}%`, zIndex: 7 }}><div className="youDot" style={{ background: "#C9A227" }} /><span>Destination</span></div>}
-      {driverXY && <div className="driverMarker" style={{ left: `${driverXY.x}%`, top: `${driverXY.y}%`, zIndex: 8 }}><div className="driverCar">PRADO</div><div className="pulse" /><span className="driverLabel">{driverPos?.name || "Driver"}</span></div>}
+      <div className="youPin" style={{ left: `${riderXY.y}%`, zIndex: 7 }}><div className="youDot" /><span>You — Pickup</span></div>
+      {destXY && <div className="youPin" style={{ left: `${destXY.y}%`, zIndex: 7 }}><div className="youDot" style={{ background: "#C9A227" }} /><span>Destination</span></div>}
+      {driverXY && <div className="driverMarker" style={{ left: `${driverXY.y}%`, zIndex: 8 }}><div className="driverCar">PRADO</div><div className="pulse" /><span className="driverLabel">{driverPos?.name || "Driver"}</span></div>}
     </div>
   );
 }
 function StreetMap({ lat, lng, height = 380, children }) {
-  const bbox = `${lng - 0.03},${lat - 0.02},${lng + 0.03},${lat + 0.02}`;
+  const bbox = `${lat - 0.02},${lat + 0.02}`;
   return (<div className="streetMap" style={{ height, overflow: "hidden", position: "relative", borderRadius: 16 }}><iframe title="map" src={`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik`} style={{ border: 0, width: "100%", height: "100%" }} /><div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 30, background: "#F5EFE0", zIndex: 5 }} /><div className="zoomCover" /><div className="attrCover" />{children}</div>);
 }
 function DriverAvatar({ initials, photo, size = "md" }) {
@@ -127,7 +122,6 @@ const mapDriverRow = (x, cars) => {
 };
 const DARK = { background: "#fff", color: "#111" };
 const DARK_INPUT = { background: "#fff", color: "#111", border: "1px solid #C9A227" };
-
 class ErrorBoundary extends React.Component {
   constructor(p) { super(p); this.state = { err: null }; }
   static getDerivedStateFromError(e) { return { err: e }; }
@@ -136,7 +130,6 @@ class ErrorBoundary extends React.Component {
     return this.props.children;
   }
 }
-
 function AppInner() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -152,7 +145,7 @@ function AppInner() {
   const [allCompanies, setAllCompanies] = useState([]);
   const [allCars, setAllCars] = useState([]); const [allDrivers, setAllDrivers] = useState([]);
   const [realCars, setRealCars] = useState([]); const [realDrivers, setRealDrivers] = useState([]);
-  const [driver, setDriver] = useState(null); // SINGLE SELECTION ONLY — no selectedCar anymore
+  const [driver, setDriver] = useState(null);
   const [trip, setTrip] = useState(TRIP_TYPES[0]);
   const [purpose, setPurpose] = useState("Business Meeting");
   const [pickupText, setPickupText] = useState("Lekki Phase 1, Lagos");
@@ -192,12 +185,26 @@ function AppInner() {
   const driverPhoto = assignedDriver?.photo || driver?.photo || "";
   const driverInitials = displayDriver ? (displayDriver.name || "?").split(" ").map(x => x[0]).join("").slice(0, 2).toUpperCase() : "??";
   const liveStatus = String(supaBooking?.status || "").toLowerCase();
+  const isCompleted = liveStatus === "completed";
   const canTrack = ["assigned", "driver_assigned", "arrived", "in_progress"].includes(liveStatus);
   const distKm = driverLive && isValidCoord(driverLive.lat) ? haversineKm(driverLive.lat, driverLive.lng, userLoc.lat, userLoc.lng) : null;
   const destArea = AREAS.find(a => destText.toLowerCase().includes(a.name.toLowerCase()));
   const destCoord = destArea ? { lat: destArea.lat, lng: destArea.lng } : null;
   const trackingPhase = (liveStatus === "in_progress" || arrived) ? "to_destination" : "to_pickup";
-
+  useEffect(() => { setMenuOpen(false); setNotifOpen(false); }, [step]);
+  const goLiveTracking = () => {
+    setMenuOpen(false);
+    if (supaBooking?.id || canTrack) { setStep("tracking"); return; }
+    if (bookings.length > 0) { setStep("waiting"); return; }
+    showToast("No active trip yet — Book a Prado first"); setStep("home");
+  };
+  const goHelp = () => {
+    setMenuOpen(false);
+    const wa = cleanPhone(company?.whatsapp || company?.phone || "");
+    const text = `Hello ${company?.name || "MY PRADO"}, I need help with my trip.`;
+    if (wa) window.open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, "_blank");
+    else showToast("Company WhatsApp not set — Use Chat in Tracking");
+  };
   const getDriverPhone = () => {
     if (assignedDriver?.phone) return assignedDriver.phone;
     if (driver?.phone) return driver.phone;
@@ -219,7 +226,6 @@ function AppInner() {
     const msg = `Hello ${assignedDriver?.name || displayDriver?.name || "Driver"}, I am your rider for ${pickupText} → ${destText}.`;
     window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank");
   };
-  // FIXED Share / Help / Cancel — all real
   const shareTrip = async () => {
     const b = supaBooking || {};
     const text = `Track my Prado: ${displayDriver?.name || "Driver"} • ${displayDriver?.plate || ""} • Pickup: ${pickupText} → ${destText} • Ref: ${b.id || "—"} • Company: ${company?.name || ""}`;
@@ -240,7 +246,6 @@ function AppInner() {
     if (error) return showToast("Cancel failed: " + error.message);
     setSupaBooking({ ...supaBooking, status: "cancelled" }); setStep("home"); showToast("Trip cancelled");
   };
-
   useEffect(() => {
     const saved = localStorage.getItem("myprado_rider_user");
     if (saved) { try { const u = JSON.parse(saved); if (u && (u.phone || u.email)) { setUser(u); setEditName(u.name || ""); setEditPhone(u.phone || ""); setEditEmail(u.email || ""); setStep("home"); } else setStep("auth"); } catch { setStep("auth"); } }
@@ -270,7 +275,6 @@ function AppInner() {
   const selectCompany = (comp) => {
     if (!comp) return;
     setCompany(comp); setRealCompany(comp);
-    // FIX: NO auto-select. Rider must tap a driver.
     setDriver(null);
     const myCars = (allCars || []).filter(cc => belongsTo(cc, comp));
     const mapped = (allDrivers || []).filter(dd => belongsTo(dd, comp)).map(x => mapDriverRow(x, myCars));
@@ -309,8 +313,6 @@ function AppInner() {
   useEffect(() => { if (step === "welcome") { if (welcomeTimer.current) clearTimeout(welcomeTimer.current); welcomeTimer.current = setTimeout(() => setStep("home"), 2500); } return () => { if (welcomeTimer.current) clearTimeout(welcomeTimer.current); }; }, [step]);
   const updatePickup = (val) => { setPickupText(val); const found = AREAS.find((a) => String(val || "").toLowerCase().includes(a.name.toLowerCase())); if (found) setUserLoc({ name: val, lat: found.lat, lng: found.lng, isGPS: false, shared: true }); else setUserLoc((p) => ({ ...p, name: val, isGPS: false, shared: true })); };
   const pickArea = (a) => { setPickupText(a.name + ", Lagos"); setUserLoc({ name: a.name + ", Lagos", lat: a.lat, lng: a.lng, isGPS: false, shared: true }); };
-
-  // Realtime — ONLY assigned/arrived/in_progress go to tracking. Accepted stays in waiting.
   useEffect(() => {
     if (!supaBooking?.id || !supabase) return;
     setGpsStatus("waiting"); setDriverTrail([]);
@@ -319,7 +321,7 @@ function AppInner() {
         const nw = p?.new || {}; setSupaBooking(nw);
         const st = String(nw.status || "").toLowerCase();
         if (st === "rejected" || st === "cancelled") { showToast("Company " + st + " your request"); setStep("waiting"); return; }
-        if (st === "completed") { showToast("Trip completed"); setStep("tracking"); return; }
+        if (st === "completed") { setArrived(false); setNotifications((n) => [{ id: Date.now(), title: "Trip completed ✓", text: "Trip completed — Thanks for riding with MY PRADO.", time: "Now", read: false }, ...n]); showToast("Trip completed ✓ — Thanks for riding"); setStep("tracking"); return; }
         if (st === "accepted") { setStep("waiting"); showToast("Company Accepted — Waiting for Driver to be Assigned"); return; }
         if (isValidCoord(nw.driver_lat) && isValidCoord(nw.driver_lng)) {
           const pos = { lat: Number(nw.driver_lat), lng: Number(nw.driver_lng), heading: nw.driver_heading || 0, updatedAt: Date.now(), name: nw.driver || "Driver" };
@@ -343,6 +345,7 @@ function AppInner() {
     const iv = setInterval(async () => {
       const { data } = await supabase.from("bookings").select("*").eq("id", supaBooking.id).single();
       if (!data) return;
+      if (String(data.status || "").toLowerCase() === "completed") { setSupaBooking(data); setArrived(false); setStep("tracking"); return; }
       setSupaBooking((prev) => { if (prev && prev.driver_lat === data.driver_lat && prev.driver_lng === data.driver_lng && prev.status === data.status) return prev; return data; });
       if (isValidCoord(data.driver_lat) && isValidCoord(data.driver_lng)) {
         const pos = { lat: Number(data.driver_lat), lng: Number(data.driver_lng), heading: data.driver_heading || 0, updatedAt: Date.now(), name: data.driver || "Driver" };
@@ -366,13 +369,11 @@ function AppInner() {
   }, [supaBooking?.id]);
   useEffect(() => { if (!callOpen) return; const t = setInterval(() => setCallSec((s) => s + 1), 1000); return () => clearInterval(t); }, [callOpen]);
   useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, chatOpen]);
-
   const goWelcome = () => { setAuthError(""); setStep("welcome"); };
   const doLogin = () => { if (!loginId.trim() || !loginPass.trim()) { setAuthError("Enter phone/email and password"); return; } const u = { name: user.name || "Rider", phone: loginId.includes("@") ? user.phone : loginId, email: loginId.includes("@") ? loginId : user.email }; setUser(u); setEditName(u.name); setEditPhone(u.phone); setEditEmail(u.email); localStorage.setItem("myprado_rider_user", JSON.stringify(u)); goWelcome(); };
   const doSignupSendOtp = () => { if (!signupPhone.trim() || !signupEmail.trim() || !signupPass.trim()) { setAuthError("Enter phone, email and password"); return; } setAuthError(""); setAuthView("otp"); showToast(`OTP sent to WhatsApp ${signupPhone} — Demo: 1234`); };
   const doVerifyOtp = () => { if (otp !== "1234") { setAuthError("Wrong OTP — Try 1234 for demo"); return; } const u = { name: "Terrence Williams", phone: signupPhone, email: signupEmail }; setUser(u); setEditName(u.name); setEditPhone(u.phone); setEditEmail(u.email); localStorage.setItem("myprado_rider_user", JSON.stringify(u)); goWelcome(); };
   const goAuth = (view) => { setAuthView(view); setAuthError(""); setOtp(""); };
-
   const confirmBooking = async () => {
     if (!destText.trim()) { showToast("Enter destination on Confirm screen"); setStep("confirm"); return; }
     const bookingCompany = company || realCompany;
@@ -408,6 +409,7 @@ function AppInner() {
     const { data } = await supabase.from("bookings").select("*").eq("id", supaBooking.id).single();
     if (data) {
       setSupaBooking(data); const st = String(data.status || "").toLowerCase();
+      if (st === "completed") { setArrived(false); setStep("tracking"); showToast("Trip completed ✓"); return; }
       if (st === "accepted") { setStep("waiting"); showToast("Company Accepted — Waiting for Driver to be Assigned"); return; }
       if (["assigned", "driver_assigned", "arrived", "in_progress"].includes(st)) {
         if (data.driver) setDriver({ name: data.driver, photo: data.driver_photo || "", phone: data.driver_phone || "", plate: data.driver_plate || "", car: data.driver_car || "Land Cruiser Prado", rating: "5.0" });
@@ -420,8 +422,18 @@ function AppInner() {
   const safeAreaUpper = (c) => safeArea(c).toUpperCase();
   const BrandLogo = ({ company: comp, size }) => (<div style={{ width: size === "lg" ? 56 : 44, height: size === "lg" ? 56 : 44, borderRadius: "50%", background: "#111", color: "#F5EFE0", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 20, flexShrink: 0 }}>{comp?.logoText || (comp?.name || "M")[0]}</div>);
   const BackTop = ({ onClick }) => (<button onClick={(e) => { e.stopPropagation(); onClick(); }} style={{ background: "#111", color: "#fff", border: 0, padding: "8px 14px", borderRadius: 20, fontWeight: 800, marginBottom: 12 }}>← Back</button>);
-
-  if (!authChecked) return <div className="app" style={{ paddingTop: 80, textAlign: "center" }}><b>MY PRADO</b><p style={{ fontSize: 12, color: "#888" }}>Loading...</p></div>;
+  const FullMenu = () => (
+    <nav>
+      <a onClick={() => { setStep("home"); setMenuOpen(false); }}>Home <span>›</span></a>
+      <a onClick={() => { setStep("bookings"); setMenuOpen(false); }}>My Bookings <span>›</span></a>
+      <a onClick={goLiveTracking}>Live Tracking <span>›</span></a>
+      <a onClick={() => { setStep("settings"); setMenuOpen(false); }}>Settings <span>›</span></a>
+      <a onClick={() => { setStep("about"); setMenuOpen(false); }}>About App <span>›</span></a>
+      <a onClick={goHelp}>Help <span>›</span></a>
+      <a onClick={logout}>Logout</a>
+    </nav>
+  );
+    if (!authChecked) return <div className="app" style={{ paddingTop: 80, textAlign: "center" }}><b>MY PRADO</b><p style={{ fontSize: 12, color: "#888" }}>Loading...</p></div>;
   if (step === "auth") {
     if (authView === "landing") return (<div className="app authBlack authLanding" onClick={stop}><div className="authGlow" /><div className="authCenter"><div className="authLogoCenter"><span className="mySlide">MY</span><span className="pradoSlide">PRADO</span></div></div><div className="authButtonsSmall"><button className="authSmallBtn white fadeSlow d1" onClick={(e) => { e.stopPropagation(); goAuth("login"); }}>Login</button><button className="authSmallBtn outline fadeSlow d2" onClick={(e) => { e.stopPropagation(); goAuth("signup"); }}>Sign Up</button></div>{toast && <div className="toast toastBlack">{toast}</div>}</div>);
     if (authView === "login") return (<div className="app authBlack authPage" onClick={stop}><button className="authBack" onClick={(e) => { e.stopPropagation(); goAuth("landing"); }}>← Back</button><div className="authPageTop"><h2>Login</h2></div><div className="authFormPage" onClick={stop}><label>PHONE NUMBER OR EMAIL</label><input value={loginId} onChange={(e) => setLoginId(e.target.value)} onClick={stop} onFocus={stop} placeholder="080... or you@email.com" autoComplete="off" style={DARK_INPUT} /><label>PASSWORD</label><input type="password" value={loginPass} onChange={(e) => setLoginPass(e.target.value)} onClick={stop} onFocus={stop} placeholder="••••••••" autoComplete="off" style={DARK_INPUT} /><button className="forgotBlack" onClick={(e) => { e.stopPropagation(); showToast("Reset link sent"); }}>Forgot Password?</button>{authError && <p className="authErrorBlack">{authError}</p>}<button className="authBigBtn white" onClick={(e) => { e.stopPropagation(); doLogin(); }}>Login →</button><button className="authSwitch" onClick={(e) => { e.stopPropagation(); goAuth("signup"); }}>Don't have an account? <b>Sign Up</b></button></div>{toast && <div className="toast toastBlack">{toast}</div>}</div>);
@@ -439,23 +451,19 @@ function AppInner() {
         {canTrack && <button className="bookBtn" onClick={(e) => { e.stopPropagation(); setStep("tracking"); }} style={{ marginTop: 10, background: "#111" }}>Driver Assigned → Go to Tracking</button>}
         <button className="bookBtn" onClick={(e) => { e.stopPropagation(); cancelTrip(); }} style={{ marginTop: 10, background: "#7F1D1D" }}>Cancel Trip</button>
       </div></main>
-      {menuOpen && <div className="overlay" onClick={() => setMenuOpen(false)} />}<aside className={menuOpen ? "drawer open" : "drawer"}><button className="closeDrawer" onClick={() => setMenuOpen(false)}>✕</button><div className="profile"><div className="bigAvatar">{user.name ? user.name[0] : "R"}</div><b>{user.name || "Rider"}</b><small>{user.phone || "Guest"} • Lagos</small><small>{user.email}</small></div><nav><a onClick={() => { setStep("home"); setMenuOpen(false); }}>Home <span>›</span></a><a onClick={logout}>Logout</a></nav></aside>{toast && <div className="toast">{toast}</div>}</div>
+      {menuOpen && <div className="overlay" onClick={() => setMenuOpen(false)} />}<aside className={menuOpen ? "drawer open" : "drawer"}><button className="closeDrawer" onClick={() => setMenuOpen(false)}>✕</button><div className="profile"><div className="bigAvatar">{user.name ? user.name[0] : "R"}</div><b>{user.name || "Rider"}</b><small>{user.phone || "Guest"} • Lagos</small><small>{user.email}</small></div><FullMenu /></aside>{toast && <div className="toast">{toast}</div>}</div>
   );
-
   return (
     <div className="app">
       <header><button className="menuBtn" onClick={(e) => { e.stopPropagation(); setMenuOpen(true); }}>☰</button><div className="logo" style={{ color: "#111" }}>MY <span style={{ background: "#111", color: "#F5EFE0", padding: "3px 8px", borderRadius: "6px" }}>PRADO</span></div><button className="notifBtn" onClick={(e) => { e.stopPropagation(); openNotif(); }}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>{unread > 0 && <i>{unread}</i>}</button></header>
-      {arrived && step === "tracking" && <div className="arrivedBanner"><b>Driver has arrived</b> — Your Prado is outside at {pickupText}</div>}
-
+      {isCompleted && step === "tracking" && <div className="arrivedBanner" style={{ background: "#166534" }}><b>Trip Completed ✓</b> — Thanks for riding with MY PRADO.</div>}
+      {arrived && !isCompleted && step === "tracking" && <div className="arrivedBanner"><b>Driver has arrived</b> — Your Prado is outside at {pickupText}</div>}
       {step === "home" && (<main className="homeMain"><StreetMap lat={userLoc.lat} lng={userLoc.lng} height={380}><div className="centerPin"><div className="pin" /></div></StreetMap><section className="bottomSheetHome" style={{ color: "#111" }}><div className="sheetHandle" /><p className="pickupLine" style={{ color: "#111" }}>● Pickup: {pickupText}</p><h2 style={{ color: "#111" }}>Book Your Prado</h2>{!supabase && <p style={{ color: "#b00", fontSize: 12 }}>Supabase not connected — Add VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY in Vercel → Redeploy</p>}{allCompanies.length === 0 && supabase && <p style={{ fontSize: 12, color: "#666" }}>Loading companies... If this stays, create company in Dashboard first.</p>}{allCompanies.length > 0 && <p style={{ fontSize: 12, color: "#666" }}>{allCompanies.length} Companies • Tap Book to choose yours</p>}<div className="chips">{AREAS.map((a) => (<button key={a.name} className={pickupText.includes(a.name) ? "active" : ""} onClick={(e) => { e.stopPropagation(); pickArea(a); }}>{a.name}</button>))}</div><div className="pickupOneTab"><label style={{ color: "#111" }}>PICKUP LOCATION</label><div className={`pickupInputWrap ${locStatus}`}><span className="pickupDot">●</span><input value={pickupText} onChange={(e) => updatePickup(e.target.value)} onClick={stop} placeholder="Enter pickup" autoComplete="off" style={DARK_INPUT} /><button className="myLocSmall" onClick={(e) => { e.stopPropagation(); useMyLocation(); }}>{locLoading ? "Locating..." : "My Location"}</button></div>{locStatus === "denied" && <button className="retryLoc" onClick={(e) => { e.stopPropagation(); useMyLocation(); }}>Retry — Allow Location</button>}</div><button className="bookBtn" onClick={(e) => { e.stopPropagation(); setStep("companies"); }}>Book Prado Now <span>→</span></button></section></main>)}
-
       {step === "companies" && (<main className="page" style={DARK}><BackTop onClick={() => setStep("home")} /><h2 className="pageTitle" style={DARK}>Choose a Company</h2><p className="muted" style={{ color: "#444" }}>All real companies from Dashboard. Tap one to see ONLY its drivers.</p>{allCompanies.length === 0 && <div className="empty" style={DARK}>No company yet. Create your company in Dashboard first, then refresh here.</div>}{(allCompanies || []).map((comp) => (<div key={comp.id} className="companyCard2026" onClick={(e) => { e.stopPropagation(); selectCompany(comp); }} style={{ background: "#fff", color: "#111" }}><div className="brandTop"><BrandLogo company={comp} /><div><b style={{ color: "#111" }}>{comp.name}</b><small style={{ color: "#666" }}>{comp.handle || ""} • {safeArea(comp)} • {comp.company_code || ""}</small></div><span className="chev">→</span></div><div className="pradoPhotoWrap"><img src={comp.img || FALLBACK_IMG} alt={comp.name} className="companyImgSmall" /><span className="pradoBadge">TOYOTA PRADO • {safeAreaUpper(comp)}</span></div><div className="cpBody" style={{ color: "#111" }}><small style={{ color: "#444" }}>★ {comp.rating || "4.9"} • {comp.trips}</small><p style={{ color: "#444" }}>{comp.desc}</p></div></div>))}</main>)}
-
       {step === "companyDetail" && (
         <main className="page" style={DARK}><BackTop onClick={() => setStep("companies")} />
           <div className="brandTop large"><BrandLogo company={company} size="lg" /><div><h2 style={DARK}>{company.name}</h2><p className="muted" style={{ color: "#444" }}>{company.handle || ""} • {safeArea(company)} • ★ {company.rating || "4.9"} • {company.company_code || ""}</p><p className="muted" style={{ color: "#444" }}>{company.desc || ""}</p></div></div>
           <div className="pradoPhotoWrap"><img src={driver?.carPhoto || company.img || FALLBACK_IMG} alt={company.name} className="detailImg" /><span className="pradoBadge">TOYOTA PRADO • ONLY PRADO</span></div>
-          {/* NO FLEET — Drivers only, car inside driver card */}
           <h3 className="secTitle" style={DARK}>Available Drivers ({company.name} only)</h3>
           {realDrivers.length === 0 && <p className="muted" style={{ color: "#444" }}>No drivers yet for {company.name} — Company is adding drivers.</p>}
           {(realDrivers || []).map((d) => (
@@ -469,46 +477,69 @@ function AppInner() {
           <button className="bookBtn" onClick={(e) => { e.stopPropagation(); if (!driver) return showToast("Select a driver first — tap one driver card"); setStep("trip"); }}>Pick Ride — {driver ? driver.name : "Select a driver first"} →</button>
         </main>
       )}
-
       {step === "trip" && (<main className="page" style={DARK}><BackTop onClick={() => setStep("companyDetail")} /><h2 className="pageTitle" style={DARK}>Trip Type</h2><p className="muted" style={{ color: "#444" }}>Driver: {driver?.name} • {driver?.car}</p>{TRIP_TYPES.map((t) => { const price = t.id === "single" ? company?.single : t.id === "six" ? company?.six : t.id === "twelve" ? company?.twelve : company?.airport; return (<div key={t.id} className={trip.id === t.id ? "payCard active" : "payCard"} onClick={(e) => { e.stopPropagation(); setTrip(t); }} style={{ color: "#111", background: "#fff" }}><div style={{ flex: 1 }}><b>{t.label}</b><small style={{ color: "#444", display: "block" }}>{t.desc}</small></div><b>{fmt(Number(price || 0))}</b></div>); })}<button className="bookBtn" onClick={(e) => { e.stopPropagation(); setStep("purpose"); }}>Continue — {trip.label} →</button></main>)}
-
       {step === "purpose" && (<main className="page" style={DARK}><BackTop onClick={() => setStep("trip")} /><h2 className="pageTitle" style={DARK}>What is this Prado for?</h2><p className="muted" style={{ color: "#444" }}>Tell {company?.name} how to prepare your Prado.</p><div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>{["Airport Pickup", "Airport Drop-off", "Wedding", "Outing", "Business Meeting", "Event / Party", "VIP / Security", "Church / Mosque", "Photoshoot"].map((p) => (<div key={p} onClick={(e) => { e.stopPropagation(); setPurpose(p); }} style={{ background: purpose === p ? "#111" : "#fff", color: purpose === p ? "#F5EFE0" : "#111", border: "1px solid #E5DCC8", borderRadius: 12, padding: 12, textAlign: "center", cursor: "pointer" }}><PurposeIcon label={p} active={purpose === p} /><div style={{ fontSize: 12, fontWeight: 700, marginTop: 6 }}>{p}</div></div>))}</div><button className="bookBtn" onClick={(e) => { e.stopPropagation(); setStep("confirm"); }} style={{ marginTop: 12 }}>Continue — {purpose} →</button></main>)}
-
       {step === "confirm" && (<main className="page" style={DARK}><BackTop onClick={() => setStep("purpose")} /><h2 className="pageTitle" style={DARK}>Confirm Booking</h2><div className="confirmCard" style={{ background: "#fff", color: "#111" }}><small style={{ color: "#666" }}>PICKUP — SHARED WITH DRIVER</small><b style={{ color: "#111" }}>{pickupText}</b><small style={{ color: "#666" }}>DESTINATION — TYPE IT HERE</small><input value={destText} onChange={(e) => setDestText(e.target.value)} onClick={stop} onFocus={stop} placeholder="Type destination, e.g. Victoria Island" autoComplete="off" style={{ width: "100%", padding: "12px", borderRadius: "10px", border: "1px solid #C9A227", background: "#fff", color: "#111", fontWeight: 700, fontSize: "14px", marginTop: "6px" }} /><div className="confirmDriver"><DriverAvatar initials={driverInitials} photo={driverPhoto} /><div><b style={{ color: "#111" }}>{displayDriver?.name || "Driver"} • ★ {displayDriver?.rating || "5.0"}</b><small style={{ color: "#444" }}>{displayDriver?.car || "Land Cruiser Prado"}</small><small style={{ color: "#444" }}>Plate: {displayDriver?.plate || "—"}</small></div><span className="amountBadge">{fmt(total)}</span></div><div className="confirmList" style={{ color: "#111" }}><div><span style={{ color: "#666" }}>Company</span><b style={{ color: "#111" }}>{company?.name}</b></div><div><span style={{ color: "#666" }}>Driver</span><b style={{ color: "#111" }}>{displayDriver?.name || "Select a driver"}</b></div><div><span style={{ color: "#666" }}>Trip Type</span><b style={{ color: "#111" }}>{trip.label}</b></div><div><span style={{ color: "#666" }}>Purpose</span><b style={{ color: "#111" }}>{purpose}</b></div><div><span style={{ color: "#666" }}>Pickup</span><b style={{ color: "#111" }}>{pickupText}</b></div><div><span style={{ color: "#666" }}>Destination</span><b style={{ color: "#111" }}>{destText || "— type above —"}</b></div><div className="totalRow"><span style={{ color: "#666" }}>Total</span><b style={{ color: "#111" }}>{fmt(total)}</b></div></div></div><button className="bookBtn" onClick={(e) => { e.stopPropagation(); setStep("payment"); }}>Continue to Payment • {fmt(total)} →</button></main>)}
-
       {step === "payment" && (<main className="page" style={DARK}><BackTop onClick={() => setStep("confirm")} /><h2 className="pageTitle" style={DARK}>Payment Method</h2><div className="paySummary" style={{ color: "#111" }}><div><small style={{ color: "#666" }}>{company?.name} • {displayDriver?.name} • {trip.label}</small><b style={{ color: "#111" }}>{pickupText} → {destText}</b><small style={{ color: "#666" }}>{purpose}</small></div><b className="payTotal" style={{ color: "#111" }}>{fmt(total)}</b></div>
         {(() => { const ps = demoPaystackFor(company); return (<div style={{ background: "#111", color: "#F5EFE0", padding: 16, borderRadius: 12, marginTop: 10 }}><b>Pay to {company?.name} via Paystack</b><p style={{ fontSize: 12, color: "#D8CFA8" }}>Bank: {ps.bank}</p><p style={{ fontSize: 13 }}>Account: <b>{ps.accountNumber}</b> • {ps.accountName}</p><p style={{ fontSize: 12 }}>Reference: {ps.referencePrefix}-{supaBooking?.id?.slice(-6) || "NEW"}</p><p style={{ fontSize: 12 }}>Amount: <b>{fmt(total)}</b></p><p style={{ fontSize: 11, color: "#aaa" }}>After you send, company go verify & accept. Then tracking go open. No other payment method.</p></div>); })()}
         <button className="bookBtn" onClick={(e) => { e.stopPropagation(); payNow(); }}>{paying ? "Processing..." : `Pay ${fmt(total)} • Pay to Company's Paystack →`}</button><p style={{ fontSize: 12, color: "#666", textAlign: "center", marginTop: 8 }}>After you pay, Company must accept + assign before tracking starts.</p></main>)}
-
+      {step === "bookings" && (<main className="page" style={DARK}><BackTop onClick={() => setStep("home")} /><h2 className="pageTitle" style={DARK}>My Bookings</h2>{bookings.length === 0 && !supaBooking && <div className="empty" style={DARK}>No bookings yet. Book your first Prado.</div>}{supaBooking && <div style={{ background: "#F5EFE0", borderRadius: 12, padding: 14, marginBottom: 10 }}><b>Current Trip</b><p style={{ fontSize: 13, margin: "6px 0" }}>{pickupText} → {destText || "—"}</p><p style={{ fontSize: 12, color: "#666" }}>Driver: {displayDriver?.name || "—"} • {supaBooking.status || "pending"}</p><button className="bookBtn" onClick={() => setStep("tracking")}>Open Live Tracking →</button></div>}{(bookings || []).map((b, i) => (<div key={b.id || i} onClick={() => { if (supaBooking) setStep("tracking"); else setStep("waiting"); }} style={{ background: "#fff", border: "1px solid #E5DCC8", borderRadius: 12, padding: 14, marginBottom: 10, cursor: "pointer" }}><b>{b.pickup} → {b.destination}</b><p style={{ fontSize: 12, color: "#666", margin: "6px 0 0" }}>{b.driver} • {b.trip} • {fmt(b.total)}</p></div>))}<button className="bookBtn" onClick={() => setStep("companies")}>Book New Prado →</button></main>)}
+      {step === "about" && (<main className="page" style={DARK}><BackTop onClick={() => setStep("home")} /><h2 className="pageTitle" style={DARK}>About App</h2><div style={{ background: "#111", color: "#F5EFE0", borderRadius: 16, padding: 20, textAlign: "center" }}><div style={{ fontSize: 28, fontWeight: 900 }}>MY <span style={{ background: "#C9A227", color: "#111", padding: "2px 8px", borderRadius: 6 }}>PRADO</span></div><p style={{ fontSize: 13, color: "#D8CFA8" }}>Prado only. Best rides. Best deals. 24/7.</p><p style={{ fontSize: 12, color: "#aaa" }}>Version 1.0 • Lagos, Nigeria</p></div><div style={{ background: "#fff", border: "1px solid #E5DCC8", borderRadius: 12, padding: 14, marginTop: 12, fontSize: 13, color: "#111" }}><p><b>What we do:</b> Book a Toyota Land Cruiser Prado from a real company, pick your driver, pay via Paystack, track live GPS.</p><p><b>Payment:</b> Pay to Company's Paystack only. No cash, no transfer outside Paystack.</p><p><b>Tracking:</b> Live GPS, ETA, Driver has arrived, Chat + Call driver inside app.</p></div><button className="bookBtn" onClick={goHelp} style={{ marginTop: 12 }}>Help / Support →</button></main>)}
       {step === "tracking" && (
         <main style={{ background: "#F5EFE0", padding: "0 12px 20px", minHeight: "100vh" }}>
-          <div style={{ background: "#111", color: "#F5EFE0", borderRadius: 16, padding: 14, marginTop: 8, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}><div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 11, color: "#C9A227", fontWeight: 700, letterSpacing: 1 }}>TRACKING • {activeBooking ? activeBooking.id : supaBooking?.id || "MP-..."} • Paid via Pay to Company's Paystack</div><div style={{ fontWeight: 800, fontSize: 15, color: "#fff", marginTop: 4, lineHeight: 1.3 }}>{arrived ? "Driver has arrived" : gpsStatus === "live" && eta !== null ? `Driver is on his way • ${eta} min • ${distKm !== null ? distKm.toFixed(1) + " km away" : ""}` : "Waiting for driver live location..."}</div></div><span style={{ background: arrived ? "#C9A227" : gpsStatus === "live" ? "#22C55E" : "#444", color: arrived || gpsStatus === "live" ? "#111" : "#fff", padding: "6px 10px", borderRadius: 20, fontSize: 11, fontWeight: 800, whiteSpace: "nowrap" }}>{arrived ? "ARRIVED" : gpsStatus === "live" ? "LIVE GPS" : "WAITING GPS"}</span></div>
+          {isCompleted ? (
+            <div style={{ background: "#166534", color: "#fff", borderRadius: 16, padding: 14, marginTop: 8, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}><div style={{ flex: 1, minWidth: 0 }}><div style={{ fontWeight: 800, fontSize: 15, color: "#fff", marginTop: 4, lineHeight: 1.3 }}>Trip Completed ✓</div><div style={{ fontSize: 12, color: "#D8CFA8", marginTop: 2 }}>Your Prado trip is done. Thanks for riding.</div></div><span style={{ background: "#fff", color: "#166534", padding: "6px 10px", borderRadius: 20, fontSize: 11, fontWeight: 800, whiteSpace: "nowrap" }}>DONE</span></div>
+          ) : arrived ? (
+            <div style={{ background: "#111", color: "#F5EFE0", borderRadius: 16, padding: 14, marginTop: 8, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}><div style={{ flex: 1, minWidth: 0 }}><div style={{ fontWeight: 800, fontSize: 15, color: "#fff", marginTop: 4, lineHeight: 1.3 }}>Driver has arrived</div><div style={{ fontSize: 12, color: "#D8CFA8", marginTop: 2 }}>Your Prado is outside at {pickupText}</div></div><span style={{ background: "#C9A227", color: "#111", padding: "6px 10px", borderRadius: 20, fontSize: 11, fontWeight: 800, whiteSpace: "nowrap" }}>ARRIVED</span></div>
+          ) : (
+            <div style={{ background: "#fff", border: "1px solid #E5DCC8", borderRadius: 16, padding: 14, marginTop: 8, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}><div style={{ flex: 1, minWidth: 0 }}><div style={{ fontWeight: 800, fontSize: 15, color: "#111", lineHeight: 1.3 }}>{gpsStatus === "live" && eta !== null ? `Driver is on his way • ${eta} min • ${distKm !== null ? distKm.toFixed(1) + " km away" : ""}` : "Waiting for driver live location..."}</div></div><span style={{ background: gpsStatus === "live" ? "#22C55E" : "#444", color: gpsStatus === "live" ? "#111" : "#fff", padding: "6px 10px", borderRadius: 20, fontSize: 11, fontWeight: 800, whiteSpace: "nowrap" }}>{gpsStatus === "live" ? "LIVE GPS" : "WAITING GPS"}</span></div>
+          )}
           <div style={{ marginTop: 12 }}><LiveMap rider={userLoc} driverPos={driverLive} trail={driverTrail} dest={destCoord} phase={trackingPhase} height={360} /></div>
-          {!driverLive && <div style={{ background: "#fff", border: "1px solid #E5DCC8", borderRadius: 12, padding: 12, marginTop: 10, fontSize: 13, textAlign: "center", color: "#111" }}>Driver has not shared live location yet. Keep this page open — map will appear automatically when driver opens Driver App and allows location.</div>}
+          {!driverLive && !isCompleted && <div style={{ background: "#fff", border: "1px solid #E5DCC8", borderRadius: 12, padding: 12, marginTop: 10, fontSize: 13, textAlign: "center", color: "#111" }}>Driver has not shared live location yet. Keep this page open — map will appear automatically when driver opens Driver App and allows location.</div>}
           <div style={{ background: "#111", color: "#F5EFE0", borderRadius: 18, padding: 16, marginTop: 12, boxShadow: "0 10px 30px rgba(0,0,0,0.25)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}><DriverAvatar initials={driverInitials} photo={driverPhoto} /><div style={{ flex: 1, minWidth: 0 }}><div style={{ fontWeight: 800, fontSize: 16, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{displayDriver?.name || "Driver"} • ★ {displayDriver?.rating || "5.0"}</div><div style={{ fontSize: 12, color: "#D8CFA8", marginTop: 2 }}>{displayDriver?.car || "Land Cruiser Prado"}</div><div style={{ fontSize: 12, color: "#D8CFA8" }}>Plate: {assignedDriver?.plate || displayDriver?.plate || "—"}</div></div><div style={{ background: "#C9A227", color: "#111", padding: "8px 12px", borderRadius: 20, fontWeight: 800, fontSize: 13, whiteSpace: "nowrap", flexShrink: 0 }}>{arrived ? "HERE" : eta !== null ? `${eta} min` : "—"}</div></div>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}><DriverAvatar initials={driverInitials} photo={driverPhoto} /><div style={{ flex: 1, minWidth: 0 }}><div style={{ fontWeight: 800, fontSize: 16, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{displayDriver?.name || "Driver"} • ★ {displayDriver?.rating || "5.0"}</div><div style={{ fontSize: 12, color: "#D8CFA8", marginTop: 2 }}>{displayDriver?.car || "Land Cruiser Prado"}</div><div style={{ fontSize: 12, color: "#D8CFA8" }}>Plate: {assignedDriver?.plate || displayDriver?.plate || "—"}</div></div><div style={{ background: "#C9A227", color: "#111", padding: "8px 12px", borderRadius: 20, fontWeight: 800, fontSize: 13, whiteSpace: "nowrap", flexShrink: 0 }}>{isCompleted ? "DONE" : arrived ? "HERE" : eta !== null ? `${eta} min` : "—"}</div></div>
             <div style={{ height: 1, background: "rgba(245,239,224,0.15)", margin: "14px 0" }} />
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, fontSize: 12 }}><div style={{ background: "rgba(245,239,224,0.08)", borderRadius: 10, padding: 10 }}><div style={{ color: "#A99F7A", fontSize: 10, letterSpacing: 1 }}>COMPANY</div><div style={{ color: "#fff", fontWeight: 700, marginTop: 2 }}>{company?.name || "—"}</div></div><div style={{ background: "rgba(245,239,224,0.08)", borderRadius: 10, padding: 10 }}><div style={{ color: "#A99F7A", fontSize: 10, letterSpacing: 1 }}>TRIP • PURPOSE</div><div style={{ color: "#fff", fontWeight: 700, marginTop: 2 }}>{trip.label} • {purpose}</div></div><div style={{ background: "rgba(245,239,224,0.08)", borderRadius: 10, padding: 10 }}><div style={{ color: "#A99F7A", fontSize: 10, letterSpacing: 1 }}>PHONE</div><div style={{ color: "#fff", fontWeight: 700, marginTop: 2 }}>{getDriverPhone() || "—"}</div></div><div style={{ background: "rgba(245,239,224,0.08)", borderRadius: 10, padding: 10 }}><div style={{ color: "#A99F7A", fontSize: 10, letterSpacing: 1 }}>GPS</div><div style={{ color: gpsStatus === "live" ? "#7CFC9A" : "#C9A227", fontWeight: 700, marginTop: 2 }}>{gpsStatus === "live" ? `● LIVE • ${distKm !== null ? distKm.toFixed(1) + " km" : ""}` : "○ Waiting for GPS..."}</div></div></div>
             <div style={{ background: "#F5EFE0", color: "#111", borderRadius: 10, padding: 10, marginTop: 10, fontSize: 12 }}><div><b>Pickup:</b> {pickupText}</div><div style={{ marginTop: 4 }}><b>Drop-off:</b> {destText || "—"}</div><div style={{ marginTop: 6, display: "inline-flex", alignItems: "center", gap: 4, background: "#111", color: "#F5EFE0", padding: "4px 8px", borderRadius: 20, fontSize: 11, fontWeight: 700 }}>✓ Shared with driver</div></div>
-            <div style={{ display: "flex", gap: 10, marginTop: 12 }}><button onClick={(e) => { e.stopPropagation(); setChatOpen(true); }} style={{ flex: 1, background: "#C9A227", color: "#111", border: 0, padding: 13, borderRadius: 12, fontWeight: 800, fontSize: 14 }}>💬 Chat Driver</button><button onClick={(e) => { e.stopPropagation(); callDriver(); }} style={{ flex: 1, background: "#F5EFE0", color: "#111", border: 0, padding: 13, borderRadius: 12, fontWeight: 800, fontSize: 14 }}>📞 Call Driver</button></div>
-            <button onClick={(e) => { e.stopPropagation(); textDriver(); }} style={{ width: "100%", marginTop: 8, background: "transparent", color: "#F5EFE0", border: "1px solid #C9A227", padding: 12, borderRadius: 12, fontWeight: 800, fontSize: 13 }}>WhatsApp Driver</button>
-            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-              <button onClick={(e) => { e.stopPropagation(); shareTrip(); }} style={{ flex: 1, background: "rgba(245,239,224,0.12)", color: "#F5EFE0", border: 0, padding: 10, borderRadius: 10, fontSize: 12, fontWeight: 700 }}>Share Trip</button>
-              <button onClick={(e) => { e.stopPropagation(); helpTrip(); }} style={{ flex: 1, background: "rgba(245,239,224,0.12)", color: "#F5EFE0", border: 0, padding: 10, borderRadius: 10, fontSize: 12, fontWeight: 700 }}>Help</button>
-              <button onClick={(e) => { e.stopPropagation(); cancelTrip(); }} style={{ flex: 1, background: "#7F1D1D", color: "#fff", border: 0, padding: 10, borderRadius: 10, fontSize: 12, fontWeight: 700 }}>Cancel</button>
-            </div>
+            {!isCompleted && <div style={{ display: "flex", gap: 10, marginTop: 12 }}><button onClick={(e) => { e.stopPropagation(); setChatOpen(true); }} style={{ flex: 1, background: "#C9A227", color: "#111", border: 0, padding: 13, borderRadius: 12, fontWeight: 800, fontSize: 14 }}>💬 Chat Driver</button><button onClick={(e) => { e.stopPropagation(); callDriver(); }} style={{ flex: 1, background: "#F5EFE0", color: "#111", border: 0, padding: 13, borderRadius: 12, fontWeight: 800, fontSize: 14 }}>📞 Call Driver</button></div>}
+            {!isCompleted && <button onClick={(e) => { e.stopPropagation(); textDriver(); }} style={{ width: "100%", marginTop: 8, background: "transparent", color: "#F5EFE0", border: "1px solid #C9A227", padding: 12, borderRadius: 12, fontWeight: 800, fontSize: 13 }}>WhatsApp Driver</button>}
+            {isCompleted ? (
+              <button onClick={(e) => { e.stopPropagation(); setStep("companies"); }} style={{ width: "100%", marginTop: 12, background: "#C9A227", color: "#111", border: 0, padding: 13, borderRadius: 12, fontWeight: 800, fontSize: 14 }}>Book New Prado →</button>
+            ) : (
+              <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                <button onClick={(e) => { e.stopPropagation(); shareTrip(); }} style={{ flex: 1, background: "rgba(245,239,224,0.12)", color: "#F5EFE0", border: 0, padding: 10, borderRadius: 10, fontSize: 12, fontWeight: 700 }}>Share Trip</button>
+                <button onClick={(e) => { e.stopPropagation(); helpTrip(); }} style={{ flex: 1, background: "rgba(245,239,224,0.12)", color: "#F5EFE0", border: 0, padding: 10, borderRadius: 10, fontSize: 12, fontWeight: 700 }}>Help</button>
+                <button onClick={(e) => { e.stopPropagation(); cancelTrip(); }} style={{ flex: 1, background: "#7F1D1D", color: "#fff", border: 0, padding: 10, borderRadius: 10, fontSize: 12, fontWeight: 700 }}>Cancel</button>
+              </div>
+            )}
           </div>
         </main>
       )}
-
       {step === "settings" && (<main className="page" style={{ background: "#fff", color: "#111" }}><BackTop onClick={() => setStep("home")} /><h2 className="pageTitle" style={{ color: "#111" }}>Settings</h2><div className="settingsCard" style={{ background: "#fff", color: "#111", border: "1px solid #E5DCC8" }}><h3 style={{ color: "#111" }}>Profile</h3><label style={{ color: "#111" }}>FULL NAME</label><input value={editName} onChange={(e) => setEditName(e.target.value)} onClick={stop} autoComplete="off" style={{ ...DARK_INPUT, width: "100%", padding: "12px", borderRadius: "10px", marginBottom: "10px" }} /><label style={{ color: "#111" }}>PHONE</label><input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} onClick={stop} autoComplete="off" style={{ ...DARK_INPUT, width: "100%", padding: "12px", borderRadius: "10px", marginBottom: "10px" }} /><label style={{ color: "#111" }}>EMAIL</label><input value={editEmail} onChange={(e) => setEditEmail(e.target.value)} onClick={stop} autoComplete="off" style={{ ...DARK_INPUT, width: "100%", padding: "12px", borderRadius: "10px", marginBottom: "10px" }} /><button className="bookBtn" onClick={(e) => { e.stopPropagation(); saveProfile(); }}>Save Profile</button><div style={{ marginTop: 16 }}><label><input type="checkbox" checked={settings.notif} onChange={() => toggleSetting("notif")} /> Notifications</label><br /><label><input type="checkbox" checked={settings.loc} onChange={() => toggleSetting("loc")} /> Location</label></div><button className="bookBtn" onClick={(e) => { e.stopPropagation(); logout(); }} style={{ marginTop: 16, background: "#7F1D1D" }}>Logout</button></div></main>)}
-
       {menuOpen && <div className="overlay" onClick={() => setMenuOpen(false)} />}
-      <aside className={menuOpen ? "drawer open" : "drawer"}><button className="closeDrawer" onClick={() => setMenuOpen(false)}>✕</button><div className="profile"><div className="bigAvatar">{user.name ? user.name[0] : "R"}</div><b>{user.name || "Rider"}</b><small>{user.phone || "Guest"} • Lagos</small><small>{user.email}</small></div><nav><a onClick={() => { setStep("home"); setMenuOpen(false); }}>Home <span>›</span></a><a onClick={() => { setStep("settings"); setMenuOpen(false); }}>Settings <span>›</span></a>{supaBooking && <a onClick={() => { setStep("tracking"); setMenuOpen(false); }}>My Trip <span>›</span></a>}<a onClick={logout}>Logout</a></nav></aside>
-      {notifOpen && <div className="overlay" onClick={() => setNotifOpen(false)}><div className="notifSheet" onClick={stop}><h3>Notifications</h3>{(notifications || []).length === 0 && <p style={{ fontSize: 13, color: "#666" }}>No notifications yet.</p>}{(notifications || []).map((n) => (<div key={n.id} style={{ borderBottom: "1px solid #eee", padding: "10px 0" }}><b style={{ fontSize: 13 }}>{n.title}</b><p style={{ fontSize: 12, color: "#666", margin: "4px 0 0" }}>{n.text}</p></div>))}<button className="bookBtn" onClick={() => setNotifOpen(false)}>Close</button></div></div>}
-      {chatOpen && (<div className="overlay" onClick={() => setChatOpen(false)}><div className="chatSheet" onClick={stop}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><b>Chat — {displayDriver?.name || "Driver"}</b><button onClick={() => setChatOpen(false)}>✕</button></div><div style={{ maxHeight: 300, overflowY: "auto", margin: "12px 0" }}>{messages.map((m, i) => (<div key={i} style={{ textAlign: m.from === "me" ? "right" : "left", marginBottom: 8 }}><span style={{ display: "inline-block", background: m.from === "me" ? "#111" : "#F5EFE0", color: m.from === "me" ? "#fff" : "#111", padding: "8px 12px", borderRadius: 12, fontSize: 13 }}>{m.text}</span></div>))}<div ref={chatEndRef} /></div><div style={{ display: "flex", gap: 8 }}><input value={msgInput} onChange={(e) => setMsgInput(e.target.value)} onClick={stop} placeholder="Message driver..." style={{ flex: 1, padding: 12, borderRadius: 10, border: "1px solid #C9A227" }} /><button onClick={(e) => { e.stopPropagation(); sendMsg(); }} style={{ background: "#111", color: "#fff", border: 0, padding: "12px 16px", borderRadius: 10, fontWeight: 800 }}>Send</button></div></div></div>)}
+      <aside className={menuOpen ? "drawer open" : "drawer"}><button className="closeDrawer" onClick={() => setMenuOpen(false)}>✕</button><div className="profile"><div className="bigAvatar">{user.name ? user.name[0] : "R"}</div><b>{user.name || "Rider"}</b><small>{user.phone || "Guest"} • Lagos</small><small>{user.email}</small></div><FullMenu /></aside>
+      {notifOpen && <div className="overlay" onClick={() => setNotifOpen(false)} style={{ zIndex: 9999, position: "fixed", inset: 0 }}><div className="notifSheet" onClick={stop} style={{ position: "relative", zIndex: 10000 }}><div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}><button onClick={(e) => { e.stopPropagation(); setNotifOpen(false); }} style={{ background: "#111", color: "#fff", border: 0, padding: "8px 14px", borderRadius: 20, fontWeight: 800, cursor: "pointer" }}>← Back</button><h3 style={{ margin: 0 }}>Notifications</h3><button onClick={() => setNotifOpen(false)} style={{ marginLeft: "auto", background: "none", border: 0, fontSize: 18, cursor: "pointer" }}>✕</button></div>{(notifications || []).length === 0 && <p style={{ fontSize: 13, color: "#666" }}>No notifications yet.</p>}{(notifications || []).map((n) => (<div key={n.id} style={{ borderBottom: "1px solid #eee", padding: "10px 0" }}><b style={{ fontSize: 13 }}>{n.title}</b><p style={{ fontSize: 12, color: "#666", margin: "4px 0 0" }}>{n.text}</p></div>))}<button className="bookBtn" onClick={() => setNotifOpen(false)}>Close</button></div></div>}
+      {chatOpen && (
+        <div style={{ position: "fixed", inset: 0, background: "#F5EFE0", zIndex: 9999, display: "flex", flexDirection: "column", maxWidth: 430, margin: "0 auto" }} onClick={stop}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: 12, background: "#fff", borderBottom: "1px solid #E5DCC8" }}>
+            <button onClick={() => setChatOpen(false)} style={{ background: "#111", color: "#fff", border: 0, fontSize: 16, cursor: "pointer", padding: "10px 14px", borderRadius: 20, fontWeight: 800 }}>← Back</button>
+            <div style={{ width: 36, height: 36, borderRadius: "50%", background: "#C9A227", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, color: "#111" }}>{(displayDriver?.name || "D")[0]}</div>
+            <div style={{ flex: 1 }}><b style={{ color: "#111" }}>Chat — {displayDriver?.name || "Driver"}</b><div style={{ fontSize: 11, color: "#666" }}>Online • {trip.label} • {purpose}</div></div>
+            <button onClick={() => setChatOpen(false)} style={{ background: "none", border: 0, fontSize: 18, cursor: "pointer", color: "#111" }}>✕</button>
+          </div>
+          <div style={{ flex: 1, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+            {messages.length === 0 && <p style={{ textAlign: "center", color: "#888", fontSize: 13, marginTop: 20 }}>No messages yet. Say hello to your driver.</p>}
+            {messages.map((m, i) => (<div key={i} style={{ alignSelf: m.from === "me" ? "flex-end" : "flex-start", background: m.from === "me" ? "#111" : "#fff", color: m.from === "me" ? "#fff" : "#111", padding: "10px 12px", borderRadius: 14, border: "1px solid #E5DCC8", maxWidth: "80%", fontSize: 14 }}><div>{m.text}</div><div style={{ fontSize: 10, color: m.from === "me" ? "#D8CFA8" : "#888", marginTop: 4 }}>{m.time}</div></div>))}
+            <div ref={chatEndRef} />
+          </div>
+          <div style={{ display: "flex", gap: 8, padding: 12, background: "#fff", borderTop: "1px solid #E5DCC8" }}>
+            <input value={msgInput} onChange={(e) => setMsgInput(e.target.value)} onClick={stop} onKeyDown={(e) => e.key === "Enter" && sendMsg()} placeholder="Message driver..." style={{ flex: 1, padding: 12, borderRadius: 20, border: "1px solid #C9A227", background: "#fff", color: "#111" }} />
+            <button onClick={(e) => { e.stopPropagation(); sendMsg(); }} style={{ background: "#111", color: "#fff", border: 0, padding: "12px 18px", borderRadius: 20, fontWeight: 800, cursor: "pointer" }}>Send</button>
+          </div>
+        </div>
+      )}
       {callOpen && (<div className="overlay" onClick={() => setCallOpen(false)}><div className="chatSheet" onClick={stop} style={{ textAlign: "center" }}><DriverAvatar initials={driverInitials} photo={driverPhoto} size="lg" /><h3>{displayDriver?.name || "Driver"}</h3><p>{callSec}s • {getDriverPhone() || "—"}</p><button className="bookBtn" onClick={() => setCallOpen(false)} style={{ background: "#7F1D1D" }}>End Call</button></div></div>)}
-      {toast && <div className="toast">{toast}</div>}
+      {toast && <div className="toast" style={{ position: "fixed", bottom: 90, left: 12, right: 12, zIndex: 200 }}>{toast}</div>}
     </div>
   );
 }
