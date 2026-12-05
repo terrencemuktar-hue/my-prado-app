@@ -59,7 +59,7 @@ function LiveMap({ rider, driverPos, trail, dest, phase, height = 400 }) {
   const minLng = pts.length ? Math.min(...lngs) : midLng, maxLng = pts.length ? Math.max(...lngs) : midLng;
   const padLat = Math.max(0.015, (maxLat - minLat) * 0.6 + 0.01);
   const padLng = Math.max(0.02, (maxLng - minLng) * 0.6 + 0.01);
-  const bbox = `${midLat - padLat},${midLat + padLat}`;
+  const bbox = `${lng - 0.02},${lat - 0.02},${lng + 0.02},${lat + 0.02}`;
   const toXY = (lat, lng) => ({ x: Math.min(98, Math.max(2, ((Number(lng) - (midLng - padLng)) / (padLng * 2)) * 100)), y: Math.min(98, Math.max(2, (1 - (Number(lat) - (midLat - padLat)) / (padLat * 2)) * 100)) });
   const riderXY = toXY(safeRider.lat, safeRider.lng);
   const driverXY = driverPos && isValidCoord(driverPos.lat) && isValidCoord(driverPos.lng) ? toXY(driverPos.lat, driverPos.lng) : null;
