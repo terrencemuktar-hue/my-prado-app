@@ -82,7 +82,7 @@ function LiveMap({ rider, driverPos, trail, dest, phase, height = 400 }) {
   );
 }
 function StreetMap({ lat, lng, height = 380, children }) {
-  const bbox = `${lat - 0.02},${lat + 0.02}`;
+  const bbox = `${lng - 0.02},${lat - 0.02},${lng + 0.02},${lat + 0.02}`;
   return (<div className="streetMap" style={{ height, overflow: "hidden", position: "relative", borderRadius: 16 }}><iframe title="map" src={`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik`} style={{ border: 0, width: "100%", height: "100%" }} /><div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 30, background: "#F5EFE0", zIndex: 5 }} /><div className="zoomCover" /><div className="attrCover" />{children}</div>);
 }
 function DriverAvatar({ initials, photo, size = "md" }) {
